@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id       String @id @default(uuid())
+  username String @unique
+  password String
+}
+
+model Voter {
+  id       String  @id @default(uuid())
+  voterId  String  @unique // Custom ID assigned by admin
+  name     String?
+  password String
+  hasVoted Boolean @default(false)
+  
+  vote     Vote?
+}
+
+model Candidate {
+  id        String @id @default(uuid())
+  name      String
+  party     String?
+  voteCount Int    @default(0)
+  
+  votes     Vote[]
+}
+
+model Vote {
+  id          String    @id @default(uuid())
+  voterId     String    @unique
+  candidateId String
+  createdAt   DateTime  @default(now())
+
+  voter       Voter     @relation(fields: [voterId], references: [id])
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+}
